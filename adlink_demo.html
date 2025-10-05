@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AdLink – AI 리워드 광고 플랫폼(데모)</title>
+<style>
+  :root{
+    --bg:#0b0e13;--panel:#12161d;--accent:#00c2ba;--accent2:#0a84ff;--text:#e9eef6;--muted:#9fb0c3;--ok:#18c58b;--warn:#ffbf47;--bad:#ff5964;
+    --card:#0f141a;--line:#202733;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Noto Sans KR","Apple SD Gothic Neo",Segoe UI,Roboto,Arial;}
+  header{
+    padding:48px 20px;text-align:center;
+    background: radial-gradient(1200px 400px at 50% -60px, #163255 0%, transparent 60%) , linear-gradient(135deg, var(--accent2), var(--accent));
+    color:#fff; position:relative; overflow:hidden;
+  }
+  header h1{margin:0;font-size:clamp(24px,4vw,40px);font-weight:800;letter-spacing:.2px}
+  header p{margin:10px 0 0;opacity:.95}
+  .container{max-width:1100px;margin:0 auto;padding:28px 16px}
+  .grid{display:grid;gap:20px}
+  .g-2{grid-template-columns:repeat(2,1fr)}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:1000px){.g-2,.g-3{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  h2{margin:0 0 14px;font-size:22px;border-left:6px solid var(--accent2);padding-left:10px}
+  h3{margin:0 0 8px;font-size:18px;color:#cfe6ff}
+  .muted{color:var(--muted);font-size:14px}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;color:#cfe6ff}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg, #1a2230, #11161f);color:#fff;text-decoration:none;font-weight:600;cursor:pointer}
+  .btn:hover{box-shadow:0 0 0 2px rgba(10,132,255,.25) inset}
+  .btn.primary{background:linear-gradient(135deg, var(--accent2), var(--accent));border:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .price{font-size:28px;font-weight:800}
+  .bad{color:var(--bad)} .ok{color:var(--ok)} .warn{color:var(--warn)}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  /* tabs */
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tab{padding:12px 14px;cursor:pointer;border:1px solid var(--line);border-bottom:none;margin-right:8px;border-radius:12px 12px 0 0;background:var(--card)}
+  .tab.active{background:#162131;color:#e7f2ff;border-color:#214065}
+  .panel{display:none;padding-top:16px}
+  .panel.active{display:block}
+  /* table */
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:#cfe6ff;background:#10151c}
+  /* modal */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:50}
+  .modal.open{display:flex}
+  .modal .sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:520px;width:92%;padding:18px}
+  .input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f141a;color:#e9eef6}
+  .hint{font-size:12px;color:var(--muted)}
+  /* video demo */
+  .videoFrame{aspect-ratio:16/9;background:#0a0f14;border:1px dashed #2b3546;border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden}
+  .videoFrame video{width:100%;height:100%;object-fit:cover}
+  .badge{position:absolute;top:10px;left:10px;background:#0a84ff;padding:6px 10px;border-radius:999px;font-size:12px}
+  .rewardBar{display:flex;align-items:center;gap:10px;margin-top:10px}
+  progress{width:100%;height:12px}
+  .mini{font-size:12px;color:var(--muted)}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 6px;border-radius:6px;background:#0f141a;border:1px solid var(--line);font-size:12px}
+  .chip{padding:6px 10px;border-radius:999px;background:#0e1a27;border:1px solid #1e2a3b;font-size:12px}
+  .green{color:#8ff6cf}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AdLink – AI 리워드 광고 플랫폼 (데모)</h1>
+  <p>광고비를 낭비하지 마세요. <b>데이터</b>를 사세요.</p>
+</header>
+
+<div class="container grid g-2">
+  <!-- 🎥 영상 리워드 데모 -->
+  <section class="card">
+    <h2>🎥 영상 리워드 데모</h2>
+    <div class="videoFrame" id="vf">
+      <span class="badge">리워드 미션 • 15초 시청</span>
+      <video id="demoVideo" controls preload="metadata" poster="">
+        <!-- 샘플 소스 넣고 싶다면 아래 src에 mp4 경로 입력 -->
+        <!-- <source src="your_demo.mp4" type="video/mp4" /> -->
+      </video>
+      <div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;" id="placeholder">
+        <div style="text-align:center;color:#cfe6ff">
+          <div style="font-size:18px;margin-bottom:6px">샘플 영상을 드롭하거나 선택하세요</div>
+          <div class="mini">파일을 이 영역에 끌어다 놓기 • 또는 아래 ‘샘플 재생’ 클릭</div>
+        </div>
+      </div>
+    </div>
+    <div class="rewardBar">
+      <button class="btn" id="playSample">▶ 샘플 재생</button>
+      <button class="btn primary" id="claimBtn" disabled>🎁 50 코인 수령</button>
+      <progress id="pbar" value="0" max="15"></progress>
+      <span class="mini"><span id="sec">0</span>/15초</span>
+    </div>
+    <div class="mini" style="margin-top:6px">팁: mp4 파일을 위 프레임에 드래그&드롭하면 바로 재생돼요.</div>
+  </section>
+
+  <!-- 💸 가입/결제 -->
+  <section class="card">
+    <h2>💸 광고주 가입 & 결제</h2>
+    <div class="grid g-3" style="gap:14px">
+      <div class="card" style="background:#0f141a">
+        <div class="pill">Starter</div>
+        <div class="price" style="margin:8px 0">₩100,000</div>
+        <div class="muted">노출 20,000회 + 기본 리포트</div>
+        <div class="divider"></div>
+        <button class="btn primary openCheckout" data-plan="Starter" data-price="100000">시작하기</button>
+      </div>
+      <div class="card" style="background:#0f141a; outline:2px solid #1d3d6a">
+        <div class="pill">Pro</div>
+        <div class="price" style="margin:8px 0">₩300,000</div>
+        <div class="muted">노출 70,000회 + 리마케팅 + 심층 리포트</div>
+        <div class="divider"></div>
+        <button class="btn primary openCheckout" data-plan="Pro" data-price="300000">시작하기</button>
+      </div>
+      <div class="card" style="background:#0f141a">
+        <div class="pill">Premium</div>
+        <div class="price" style="margin:8px 0">₩1,000,000</div>
+        <div class="muted">노출 200,000회 + A/B 최적화 + 전담 매니저</div>
+        <div class="divider"></div>
+        <button class="btn primary openCheckout" data-plan="Premium" data-price="1000000">시작하기</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>빠른 견적</h3>
+    <div class="row">
+      <input id="budget" type="number" class="input" placeholder="광고 예산 입력 (원)" style="max-width:260px" />
+      <button class="btn" id="calc">예상효율 계산</button>
+    </div>
+    <div class="muted" id="calcOut" style="margin-top:8px">예산 입력 후 ‘예상효율 계산’을 눌러보세요.</div>
+  </section>
+</div>
+
+<div class="container">
+  <!-- 📊 AI 리포트 미리보기 -->
+  <section class="card">
+    <h2>📊 AI 리포트 미리보기</h2>
+    <div class="tabs">
+      <div class="tab active" data-panel="overview">개요</div>
+      <div class="tab" data-panel="audience">시청자 인사이트</div>
+      <div class="tab" data-panel="emotion">감정 분석</div>
+      <div class="tab" data-panel="abtest">크리에이티브 A/B</div>
+    </div>
+
+    <!-- 개요 -->
+    <div class="panel active" id="overview">
+      <div class="grid g-3">
+        <div class="card">
+          <div class="muted">노출</div>
+          <div class="price">72,480</div>
+          <div class="mini green">+12.4% 지난 캠페인 대비</div>
+        </div>
+        <div class="card">
+          <div class="muted">참여(클릭/응답)</div>
+          <div class="price">8,912</div>
+          <div class="mini">참여율 12.3%</div>
+        </div>
+        <div class="card">
+          <div class="muted">예상 전환</div>
+          <div class="price">684</div>
+          <div class="mini">전환율 0.94%</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <h3>시간대별 집중도</h3>
+      <div id="spark" style="height:120px;background:linear-gradient(180deg,#132033,#0c121a);border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden"></div>
+      <div class="mini" style="margin-top:6px">AI가 시선·머무름 데이터를 기반으로 집중도를 추정합니다.</div>
+    </div>
+
+    <!-- 시청자 인사이트 -->
+    <div class="panel" id="audience">
+      <div class="grid g-2">
+        <div class="card">
+          <h3>연령 분포</h3>
+          <table>
+            <tr><th>연령대</th><th>비율</th></tr>
+            <tr><td>18–24</td><td>32%</td></tr>
+            <tr><td>25–34</td><td>41%</td></tr>
+            <tr><td>35–44</td><td>17%</td></tr>
+            <tr><td>45+</td><td>10%</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>관심 카테고리 Top 5</h3>
+          <div class="row">
+            <span class="chip">테크</span><span class="chip">게임</span><span class="chip">패션</span><span class="chip">뷰티</span><span class="chip">푸드</span>
+          </div>
+          <div class="divider"></div>
+          <h3>지역 상위</h3>
+          <div class="mini">서울(38%), 경기(25%), 부산(9%), 대구(6%), 인천(6%) …</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 감정 분석 -->
+    <div class="panel" id="emotion">
+      <div class="grid g-3">
+        <div class="card">
+          <h3>감정 비율</h3>
+          <table>
+            <tr><th>감정</th><th>비율</th></tr>
+            <tr><td>긍정</td><td class="ok">62%</td></tr>
+            <tr><td>중립</td><td>26%</td></tr>
+            <tr><td>부정</td><td class="bad">12%</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>키워드 클러스터</h3>
+          <div class="mini">“가격합리적”, “디자인예쁨”, “배송빠름”, “브랜드신뢰”, “AS우려”</div>
+        </div>
+        <div class="card">
+          <h3>AI 제안</h3>
+          <div class="mini">썸네일에 <b>가격</b> 및 <b>배송</b> 강조 → CTR +0.8%p 기대</div>
+          <div class="mini">부정 키워드 “AS” 대응 FAQ 링크 노출</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A/B 테스트 -->
+    <div class="panel" id="abtest">
+      <div class="grid g-2">
+        <div class="card">
+          <h3>A안 (제품 클로즈업)</h3>
+          <div class="mini">CTR 2.1% / 전환 0.7%</div>
+          <div class="divider"></div>
+          <button class="btn" data-pick="A">A 선택</button>
+        </div>
+        <div class="card">
+          <h3>B안 (인물 라이프샷)</h3>
+          <div class="mini">CTR 3.0% / 전환 1.1%</div>
+          <div class="divider"></div>
+          <button class="btn" data-pick="B">B 선택</button>
+        </div>
+      </div>
+      <div class="muted" id="pickOut" style="margin-top:8px">* 버튼을 눌러 추천 크리에이티브를 선택하세요.</div>
+    </div>
+  </section>
+</div>
+
+<!-- 💳 결제 모달 -->
+<div class="modal" id="payModal">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h3 style="margin:0">결제 진행</h3>
+      <button class="btn" id="closeModal">닫기</button>
+    </div>
+    <div class="divider"></div>
+    <div class="row">
+      <div class="pill" id="selPlan">Plan</div>
+      <div class="pill" id="selPrice">₩0</div>
+    </div>
+    <div class="divider"></div>
+    <label class="mini">회사명</label>
+    <input class="input" id="company" placeholder="예: AdLink Studio" />
+    <div class="row" style="gap:8px">
+      <div style="flex:1">
+        <label class="mini">이메일</label>
+        <input class="input" id="email" type="email" placeholder="you@company.com" />
+      </div>
+      <div style="flex:1">
+        <label class="mini">사업자번호</label>
+        <input class="input" id="biz" placeholder="예: 123-45-67890" />
+      </div>
+    </div>
+    <div class="divider"></div>
+    <label class="mini">카드 정보</label>
+    <div class="row" style="gap:8px">
+      <input class="input" id="card" placeholder="4242 4242 4242 4242" />
+      <input class="input" id="exp" placeholder="MM/YY" style="max-width:120px" />
+      <input class="input" id="cvc" placeholder="CVC" style="max-width:100px" />
+    </div>
+    <div class="divider"></div>
+    <button class="btn primary" id="payNow">💳 결제 시뮬레이트</button>
+    <div class="hint" id="payHint" style="margin-top:8px">* 데모이므로 실제 결제는 발생하지 않습니다.</div>
+  </div>
+</div>
+
+<footer class="container" style="opacity:.7;text-align:center;margin-bottom:40px">
+  <div class="divider"></div>
+  <div>© 2025 AdLink Demo • 이 페이지는 기능 시연용 목업입니다.</div>
+</footer>
+
+<script>
+  // 탭 전환
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.panel).classList.add('active');
+    });
+  });
+
+  // 스파크라인 (가짜 데이터)
+  const spark = document.getElementById('spark');
+  (function drawSpark(){
+    const w = spark.clientWidth, h = spark.clientHeight;
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h; spark.innerHTML=''; spark.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#39d4ff'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let x=0;x<w;x++){
+      const y = h*0.65 - Math.sin(x/32)*18 - Math.cos(x/17)*10 - Math.random()*8;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  })();
+  window.addEventListener('resize', ()=>{ const s = document.getElementById('spark'); s && s.firstChild && s.removeChild(s.firstChild); setTimeout(()=>{ const e = document.createEvent('Event'); e.initEvent('DOMContentLoaded', true, true); }, 0); });
+
+  // A/B 선택
+  document.querySelectorAll('[data-pick]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const pick=btn.dataset.pick;
+      document.getElementById('pickOut').innerHTML = `✅ 추천 크리에이티브: <b>${pick}안</b> (AI 예상 전환 최적)`;
+    });
+  });
+
+  // 결제 모달
+  const modal = document.getElementById('payModal');
+  const selPlan = document.getElementById('selPlan');
+  const selPrice = document.getElementById('selPrice');
+  document.querySelectorAll('.openCheckout').forEach(b=>{
+    b.addEventListener('click',()=>{
+      selPlan.textContent = b.dataset.plan;
+      selPrice.textContent = '₩'+Number(b.dataset.price).toLocaleString();
+      modal.classList.add('open');
+    });
+  });
+  document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('open'));
+  document.getElementById('payNow').addEventListener('click',()=>{
+    const ok = ['company','email','biz','card','exp','cvc'].every(id => document.getElementById(id).value.trim().length>0);
+    const hint = document.getElementById('payHint');
+    if(!ok){ hint.innerHTML = '⚠️ 필수 정보를 모두 입력하세요.'; hint.style.color = '#ffbf47'; return; }
+    hint.innerHTML = '✅ 결제가 승인되었습니다. 영수증이 이메일로 전송됩니다. (데모)';
+    hint.style.color = '#8ff6cf';
+    setTimeout(()=>modal.classList.remove('open'),1200);
+  });
+
+  // 견적 계산
+  document.getElementById('calc').addEventListener('click',()=>{
+    const v = Number(document.getElementById('budget').value||0);
+    const out = document.getElementById('calcOut');
+    if(!v || v<50000){ out.textContent='최소 50,000원 이상 입력해 주세요.'; return; }
+    const impressions = Math.round(v*0.2);          // 가정: 1원당 0.2 노출
+    const engageRate = 0.12;                        // 참여율 12%
+    const convRate = 0.009;                         // 전환율 0.9%
+    const engage = Math.round(impressions*engageRate);
+    const conv = Math.round(impressions*convRate);
+    out.innerHTML = `예상 노출 <b>${impressions.toLocaleString()}</b>회 · 참여 <b>${engage.toLocaleString()}</b>명 · 전환 <b>${conv.toLocaleString()}</b>건<br><span class="mini">* 데모 추정치입니다.</span>`;
+  });
+
+  // 영상 데모 + 리워드 타이머
+  const video = document.getElementById('demoVideo');
+  const pbar = document.getElementById('pbar');
+  const sec = document.getElementById('sec');
+  const claim = document.getElementById('claimBtn');
+  const placeholder = document.getElementById('placeholder');
+  let timer; let watched=0;
+  function tick(){
+    watched = Math.min(15, watched + 0.2);
+    pbar.value = watched; sec.textContent = Math.floor(watched);
+    if(watched>=15){ claim.disabled=false; clearInterval(timer); }
+  }
+  document.getElementById('playSample').addEventListener('click',()=>{
+    // 샘플로 짧은 무음 비디오를 동적으로 생성 (데모용 가짜 진행)
+    placeholder.style.display='none';
+    watched=0; pbar.value=0; sec.textContent='0'; claim.disabled=true;
+    clearInterval(timer); timer=setInterval(tick,200);
+  });
+  claim.addEventListener('click',()=>{
+    claim.textContent='✅ 50 코인 지급 완료'; claim.disabled=true;
+  });
+
+  // 파일 드롭 재생
+  const vf = document.getElementById('vf');
+  ;['dragenter','dragover','dragleave','drop'].forEach(ev=>{
+    vf.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); });
+  });
+  vf.addEventListener('drop', (e)=>{
+    const file = e.dataTransfer.files[0];
+    if(file && file.type.includes('video')){
+      const url = URL.createObjectURL(file);
+      placeholder.style.display='none';
+      video.src = url;
+      video.play().catch(()=>{});
+      watched=0; pbar.value=0; sec.textContent='0'; claim.disabled=true;
+      clearInterval(timer); timer=setInterval(tick,200);
+    }
+  });
+</script>
+</body>
+</html>
